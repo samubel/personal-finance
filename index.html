@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home Affordability Calculator</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Home Affordability Calculator</h1>
+            <p class="subtitle">Discover what home price you can afford based on your financial situation</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-button active" onclick="showTab('calculator', event)">Calculator</button>
+            <button class="tab-button" onclick="showTab('guide', event)">Understanding the Variables</button>
+        </div>
+
+        <!-- Calculator Tab -->
+        <div id="calculator" class="tab-content active">
+            <form id="affordabilityForm">
+                <!-- Income and Employment Section -->
+                <div class="section">
+                    <h2>Income and Employment</h2>
+
+                    <div class="form-group">
+                        <label for="grossIncome">Gross Monthly Income (before taxes) *</label>
+                        <input type="number" id="grossIncome" required min="0" step="0.01" placeholder="e.g., 8000">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="employmentType">Type of Employment *</label>
+                        <select id="employmentType" required>
+                            <option value="">Select employment type</option>
+                            <option value="w2">W-2 Employee</option>
+                            <option value="self-employed">Self-Employed</option>
+                            <option value="contract">Contract Worker</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="additionalIncome">Additional Monthly Income (bonuses, commissions, rental income, alimony)</label>
+                        <input type="number" id="additionalIncome" min="0" step="0.01" placeholder="e.g., 1000">
+                    </div>
+                </div>
+
+                <!-- Debts and Obligations Section -->
+                <div class="section">
+                    <h2>Debts and Obligations</h2>
+
+                    <div class="form-group">
+                        <label for="carLoan">Monthly Car Loan Payment</label>
+                        <input type="number" id="carLoan" min="0" step="0.01" placeholder="e.g., 400">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="studentLoan">Monthly Student Loan Payment</label>
+                        <input type="number" id="studentLoan" min="0" step="0.01" placeholder="e.g., 300">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="creditCard">Monthly Credit Card Payment</label>
+                        <input type="number" id="creditCard" min="0" step="0.01" placeholder="e.g., 150">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="personalLoan">Monthly Personal Loan Payment</label>
+                        <input type="number" id="personalLoan" min="0" step="0.01" placeholder="e.g., 200">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="childSupport">Monthly Child Support or Alimony Payment</label>
+                        <input type="number" id="childSupport" min="0" step="0.01" placeholder="e.g., 500">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="otherDebts">Other Monthly Recurring Obligations</label>
+                        <input type="number" id="otherDebts" min="0" step="0.01" placeholder="e.g., 100">
+                    </div>
+                </div>
+
+                <!-- Down Payment and Cash Section -->
+                <div class="section">
+                    <h2>Down Payment and Cash</h2>
+
+                    <div class="form-group">
+                        <label for="downPayment">Total Cash Available (for down payment + closing costs) *</label>
+                        <input type="number" id="downPayment" required min="0" step="0.01" placeholder="e.g., 50000">
+                        <small style="color: #666; font-size: 0.9em;">The calculator will automatically split this between down payment and 5% closing costs</small>
+                    </div>
+                </div>
+
+                <!-- Credit Profile Section -->
+                <div class="section">
+                    <h2>Credit Profile</h2>
+
+                    <div class="form-group">
+                        <label for="creditScore">Credit Score (affects interest rate) *</label>
+                        <input type="number" id="creditScore" required min="300" max="850" placeholder="e.g., 720">
+                    </div>
+                </div>
+
+                <!-- Loan Terms Section -->
+                <div class="section">
+                    <h2>Loan Terms</h2>
+
+                    <div class="form-group">
+                        <label for="interestRate">Interest Rate (%) *</label>
+                        <input type="number" id="interestRate" required min="0" max="20" step="0.001" placeholder="e.g., 6.5">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="loanTerm">Loan Term *</label>
+                        <select id="loanTerm" required>
+                            <option value="">Select loan term</option>
+                            <option value="15">15 Years</option>
+                            <option value="30">30 Years</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="loanType">Loan Type *</label>
+                        <select id="loanType" required>
+                            <option value="">Select loan type</option>
+                            <option value="conventional">Conventional</option>
+                            <option value="fha">FHA</option>
+                            <option value="va">VA</option>
+                            <option value="usda">USDA</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Property-Related Costs Section -->
+                <div class="section">
+                    <h2>Property-Related Costs</h2>
+
+                    <!-- State selector (shared by tax + insurance) -->
+                    <div class="form-group">
+                        <label for="locationState">State *</label>
+                        <select id="locationState" required>
+                            <option value="">Select your state</option>
+                            <!-- populated by data.js / script.js -->
+                        </select>
+                    </div>
+
+                    <!-- Municipality search (property tax) -->
+                    <div class="form-group" id="municipalityGroup" style="display: none;">
+                        <label>Municipality / City (Property Tax) *</label>
+                        <div class="searchable-select">
+                            <input type="text" id="municipalitySearch" placeholder="Type to search your city..." autocomplete="off">
+                            <div class="search-dropdown" id="municipalityDropdown"></div>
+                        </div>
+                        <p class="rate-info" id="taxRateInfo"></p>
+                    </div>
+
+                    <!-- County search (homeowners insurance) -->
+                    <div class="form-group" id="countyGroup" style="display: none;">
+                        <label>County (Homeowners Insurance) *</label>
+                        <div class="searchable-select">
+                            <input type="text" id="countySearch" placeholder="Type to search your county..." autocomplete="off">
+                            <div class="search-dropdown" id="countyDropdown"></div>
+                        </div>
+                        <p class="rate-info" id="insRateInfo"></p>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="hoaFees">Monthly HOA Fees (if applicable)</label>
+                        <input type="number" id="hoaFees" min="0" step="0.01" placeholder="e.g., 200">
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button type="submit" class="btn-primary">Calculate Affordability</button>
+                    <button type="reset" class="btn-secondary">Clear Form</button>
+                </div>
+            </form>
+
+            <!-- Results Section -->
+            <div id="results" class="results-section" style="display: none;">
+                <h2>Your Home Affordability Results</h2>
+
+                <div class="estimates-grid">
+                    <!-- Conservative Estimate (28% front-end) -->
+                    <div class="estimate-column" id="conservativeColumn">
+                        <div class="estimate-header conservative-header">
+                            <h3>Conservative Estimate</h3>
+                            <p class="estimate-label">28% Front-End Ratio</p>
+                            <p class="estimate-sublabel">Comfortable &amp; sustainable</p>
+                        </div>
+
+                        <div class="estimate-price conservative-price">
+                            <p class="estimate-price-label">Max Home Price</p>
+                            <p class="estimate-price-value" id="conservative-maxHomePrice">$0</p>
+                        </div>
+
+                        <div class="estimate-summary">
+                            <div class="summary-row">
+                                <span>Loan Amount</span>
+                                <span id="conservative-loanAmount">$0</span>
+                            </div>
+                            <div class="summary-row">
+                                <span>Down Payment</span>
+                                <span id="conservative-downPayment">$0</span>
+                            </div>
+                            <div class="summary-row">
+                                <span>Closing Costs (5%)</span>
+                                <span id="conservative-closingCosts">$0</span>
+                            </div>
+                            <div class="summary-row summary-total">
+                                <span>Total Cash Needed</span>
+                                <span id="conservative-totalCash">$0</span>
+                            </div>
+                        </div>
+
+                        <div class="estimate-breakdown">
+                            <h4>Monthly Payment</h4>
+                            <div class="breakdown-item">
+                                <span>Principal &amp; Interest</span>
+                                <span id="conservative-pi">$0</span>
+                            </div>
+                            <div class="breakdown-item">
+                                <span>Property Tax</span>
+                                <span id="conservative-tax">$0</span>
+                            </div>
+                            <div class="breakdown-item">
+                                <span>Insurance</span>
+                                <span id="conservative-ins">$0</span>
+                            </div>
+                            <div class="breakdown-item">
+                                <span>HOA</span>
+                                <span id="conservative-hoa">$0</span>
+                            </div>
+                            <div class="breakdown-item" id="conservative-pmiRow">
+                                <span>PMI</span>
+                                <span id="conservative-pmi">$0</span>
+                            </div>
+                            <div class="breakdown-item total">
+                                <span>Total Monthly</span>
+                                <span id="conservative-total">$0</span>
+                            </div>
+                        </div>
+
+                        <div class="ratio-display">
+                            <span class="ratio-label">Front-End Ratio</span>
+                            <span class="ratio-value" id="conservative-frontEndRatio">0%</span>
+                        </div>
+                    </div>
+
+                    <!-- Balanced Estimate (28% front-end with PMI allowed) -->
+                    <div class="estimate-column" id="balancedColumn">
+                        <div class="estimate-header balanced-header">
+                            <h3>Balanced Estimate</h3>
+                            <p class="estimate-label">28% Front-End Ratio</p>
+                            <p class="estimate-sublabel">Comfortable with flexibility</p>
+                        </div>
+
+                        <div class="estimate-price balanced-price">
+                            <p class="estimate-price-label">Max Home Price</p>
+                            <p class="estimate-price-value" id="balanced-maxHomePrice">$0</p>
+                        </div>
+
+                        <div class="estimate-summary">
+                            <div class="summary-row">
+                                <span>Loan Amount</span>
+                                <span id="balanced-loanAmount">$0</span>
+                            </div>
+                            <div class="summary-row">
+                                <span>Down Payment</span>
+                                <span id="balanced-downPayment">$0</span>
+                            </div>
+                            <div class="summary-row">
+                                <span>Closing Costs (5%)</span>
+                                <span id="balanced-closingCosts">$0</span>
+                            </div>
+                            <div class="summary-row summary-total">
+                                <span>Total Cash Needed</span>
+                                <span id="balanced-totalCash">$0</span>
+                            </div>
+                        </div>
+
+                        <div class="estimate-breakdown">
+                            <h4>Monthly Payment</h4>
+                            <div class="breakdown-item">
+                                <span>Principal &amp; Interest</span>
+                                <span id="balanced-pi">$0</span>
+                            </div>
+                            <div class="breakdown-item">
+                                <span>Property Tax</span>
+                                <span id="balanced-tax">$0</span>
+                            </div>
+                            <div class="breakdown-item">
+                                <span>Insurance</span>
+                                <span id="balanced-ins">$0</span>
+                            </div>
+                            <div class="breakdown-item">
+                                <span>HOA</span>
+                                <span id="balanced-hoa">$0</span>
+                            </div>
+                            <div class="breakdown-item" id="balanced-pmiRow">
+                                <span>PMI</span>
+                                <span id="balanced-pmi">$0</span>
+                            </div>
+                            <div class="breakdown-item total">
+                                <span>Total Monthly</span>
+                                <span id="balanced-total">$0</span>
+                            </div>
+                        </div>
+
+                        <div class="ratio-display">
+                            <span class="ratio-label">Front-End Ratio</span>
+                            <span class="ratio-value" id="balanced-frontEndRatio">0%</span>
+                        </div>
+                    </div>
+
+                    <!-- Qualification Estimate (back-end DTI) -->
+                    <div class="estimate-column" id="qualificationColumn">
+                        <div class="estimate-header qualification-header">
+                            <h3>Qualification Estimate</h3>
+                            <p class="estimate-label">Back-End DTI Ratio</p>
+                            <p class="estimate-sublabel">Likely to qualify for</p>
+                        </div>
+
+                        <div class="estimate-price qualification-price">
+                            <p class="estimate-price-label">Max Home Price</p>
+                            <p class="estimate-price-value" id="qualification-maxHomePrice">$0</p>
+                        </div>
+
+                        <div class="estimate-summary">
+                            <div class="summary-row">
+                                <span>Loan Amount</span>
+                                <span id="qualification-loanAmount">$0</span>
+                            </div>
+                            <div class="summary-row">
+                                <span>Down Payment</span>
+                                <span id="qualification-downPayment">$0</span>
+                            </div>
+                            <div class="summary-row">
+                                <span>Closing Costs (5%)</span>
+                                <span id="qualification-closingCosts">$0</span>
+                            </div>
+                            <div class="summary-row summary-total">
+                                <span>Total Cash Needed</span>
+                                <span id="qualification-totalCash">$0</span>
+                            </div>
+                        </div>
+
+                        <div class="estimate-breakdown">
+                            <h4>Monthly Payment</h4>
+                            <div class="breakdown-item">
+                                <span>Principal &amp; Interest</span>
+                                <span id="qualification-pi">$0</span>
+                            </div>
+                            <div class="breakdown-item">
+                                <span>Property Tax</span>
+                                <span id="qualification-tax">$0</span>
+                            </div>
+                            <div class="breakdown-item">
+                                <span>Insurance</span>
+                                <span id="qualification-ins">$0</span>
+                            </div>
+                            <div class="breakdown-item">
+                                <span>HOA</span>
+                                <span id="qualification-hoa">$0</span>
+                            </div>
+                            <div class="breakdown-item" id="qualification-pmiRow">
+                                <span>PMI</span>
+                                <span id="qualification-pmi">$0</span>
+                            </div>
+                            <div class="breakdown-item total">
+                                <span>Total Monthly</span>
+                                <span id="qualification-total">$0</span>
+                            </div>
+                        </div>
+
+                        <div class="ratio-display">
+                            <span class="ratio-label">Back-End DTI</span>
+                            <span class="ratio-value" id="qualification-dtiRatio">0%</span>
+                            <span class="ratio-max" id="qualification-maxDti">(max 43%)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="assumptions">
+                    <h4>Important Assumptions</h4>
+                    <ul>
+                        <li>Closing costs estimated at a conservative 5% of home purchase price</li>
+                        <li><strong>Conservative</strong>: 28% front-end ratio, requires 20% down (no PMI)</li>
+                        <li><strong>Balanced</strong>: 28% front-end ratio, PMI allowed if needed</li>
+                        <li><strong>Qualification</strong>: <span id="maxDtiUsed">43%</span> back-end DTI (all debts + housing vs. income)</li>
+                        <li>Fixed-rate mortgage assumed</li>
+                        <li id="pmiAssumption" style="display: none;">PMI at 0.5% annually (conventional, down payment &lt; 20%) or 0.85% (FHA)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Guide Tab -->
+        <div id="guide" class="tab-content">
+            <div class="guide-section">
+                <h2>Understanding Home Affordability Variables</h2>
+                <p>This guide explains each variable in the calculator to help you understand what information to provide.</p>
+
+                <div class="guide-item">
+                    <h3>Income and Employment</h3>
+
+                    <h4>Gross Monthly Income</h4>
+                    <p>Your total monthly income BEFORE taxes and other deductions. If you're paid annually, divide your salary by 12. If paid bi-weekly, multiply your paycheck by 26 and divide by 12.</p>
+
+                    <h4>Type of Employment</h4>
+                    <p><strong>W-2 Employee:</strong> Traditional employee with taxes withheld by employer. This is the most straightforward income to verify for lenders.</p>
+                    <p><strong>Self-Employed:</strong> You own a business or work as an independent contractor. Lenders typically require 2 years of tax returns.</p>
+                    <p><strong>Contract Worker:</strong> You work under contract arrangements. Documentation requirements vary by lender.</p>
+
+                    <h4>Additional Monthly Income</h4>
+                    <p>Include consistent supplementary income such as:</p>
+                    <ul>
+                        <li><strong>Bonuses/Commissions:</strong> Average monthly amount if received regularly</li>
+                        <li><strong>Rental Income:</strong> Net rental income from investment properties (typically 75% of gross rent)</li>
+                        <li><strong>Alimony:</strong> Court-ordered spousal support (must have 3+ years remaining)</li>
+                    </ul>
+                </div>
+
+                <div class="guide-item">
+                    <h3>Debts and Obligations</h3>
+                    <p>All your monthly debt payments that appear on your credit report or are court-ordered. These reduce the amount you can afford for housing.</p>
+
+                    <h4>Car Loan Payment</h4>
+                    <p>Your monthly auto loan payment. Include all vehicles being financed.</p>
+
+                    <h4>Student Loan Payment</h4>
+                    <p>Monthly student loan payment. For income-driven plans, use the actual payment amount. If in deferment, lenders may use 0.5-1% of the balance.</p>
+
+                    <h4>Credit Card Payment</h4>
+                    <p>Minimum monthly payment required on all credit cards. Use the total across all cards.</p>
+
+                    <h4>Personal Loan Payment</h4>
+                    <p>Any personal loans, lines of credit, or signature loans.</p>
+
+                    <h4>Child Support or Alimony Payment</h4>
+                    <p>Court-ordered monthly payments you're required to make.</p>
+
+                    <h4>Other Monthly Obligations</h4>
+                    <p>Any other recurring monthly debts not listed above (e.g., medical payment plans, tax liens).</p>
+
+                    <h4>Debt-to-Income Ratio (DTI)</h4>
+                    <p>DTI is calculated as (Total Monthly Debts + Housing Payment) ÷ Gross Monthly Income. Most lenders require:</p>
+                    <ul>
+                        <li><strong>Conventional loans:</strong> Maximum 43-50% DTI</li>
+                        <li><strong>FHA loans:</strong> Maximum 43-50% DTI (sometimes higher with compensating factors)</li>
+                        <li><strong>VA loans:</strong> No strict limit, but typically 41%</li>
+                    </ul>
+                </div>
+
+                <div class="guide-item">
+                    <h3>Down Payment and Cash</h3>
+
+                    <h4>Total Cash Available</h4>
+                    <p>This is the total liquid cash you have available for your home purchase, which will be automatically split between the down payment and closing costs. This includes:</p>
+                    <ul>
+                        <li>Savings and checking accounts</li>
+                        <li>Stocks, bonds, and other easily liquidated investments</li>
+                        <li>Gifts from family (must be documented)</li>
+                        <li>Down payment assistance programs</li>
+                    </ul>
+                    <p><strong>How it works:</strong> The calculator estimates closing costs at 5% of the home price. Your total cash is automatically divided between the down payment (what goes toward the home price) and closing costs (5% of the purchase price).</p>
+                    <p><strong>Important:</strong> Don't use all your savings — keep an emergency fund of 3-6 months of expenses after your home purchase.</p>
+                </div>
+
+                <div class="guide-item">
+                    <h3>Credit Profile</h3>
+
+                    <h4>Credit Score</h4>
+                    <p>Your FICO credit score (300-850 range). Higher scores qualify for better interest rates:</p>
+                    <ul>
+                        <li><strong>760+:</strong> Best rates available</li>
+                        <li><strong>700-759:</strong> Good rates</li>
+                        <li><strong>660-699:</strong> Average rates</li>
+                        <li><strong>620-659:</strong> Higher rates</li>
+                        <li><strong>Below 620:</strong> Conventional loans difficult; consider FHA</li>
+                    </ul>
+                    <p>You can get your credit score from credit card statements, Credit Karma, or directly from credit bureaus.</p>
+                </div>
+
+                <div class="guide-item">
+                    <h3>Loan Terms</h3>
+
+                    <h4>Interest Rate</h4>
+                    <p>The annual percentage rate (APR) for your mortgage. This varies based on:</p>
+                    <ul>
+                        <li>Your credit score</li>
+                        <li>Current market rates</li>
+                        <li>Loan type and term</li>
+                        <li>Down payment amount</li>
+                    </ul>
+                    <p>Check current rates at bankrate.com or with local lenders.</p>
+
+                    <h4>Loan Term</h4>
+                    <p><strong>30-Year:</strong> Lower monthly payment, more interest paid over time. Most common choice.</p>
+                    <p><strong>15-Year:</strong> Higher monthly payment, less interest paid overall. Builds equity faster.</p>
+
+                    <h4>Loan Type</h4>
+                    <p><strong>Conventional:</strong> Traditional loan, typically requires 3-20% down. Best for good credit (620+).</p>
+                    <p><strong>FHA:</strong> Government-backed, allows 3.5% down with credit score as low as 580. Requires mortgage insurance.</p>
+                    <p><strong>VA:</strong> For veterans and active military. No down payment required, no PMI, competitive rates.</p>
+                    <p><strong>USDA:</strong> For rural properties. No down payment required for eligible properties and income limits apply.</p>
+                </div>
+
+                <div class="guide-item">
+                    <h3>Property-Related Costs</h3>
+
+                    <h4>Property Tax Rate</h4>
+                    <p>The calculator estimates your property tax rate automatically based on your location. Select your state first, then type your city or municipality name to get a local rate. If you skip the city search, the state average is used.</p>
+                    <p>Property tax rates vary significantly across the country \u2014 from around 0.3% in Hawaii to over 2.4% in New Jersey and Illinois. The rates used here are estimates based on publicly available municipal data.</p>
+
+                    <h4>Homeowners Insurance</h4>
+                    <p>The calculator estimates your annual homeowners insurance premium based on your county. Select your state first, then type your county name to get a local estimate. If you skip the county search, the state average is used.</p>
+                    <p>Insurance costs are heavily influenced by location \u2014 coastal states like Florida, Louisiana, and Oklahoma tend to have significantly higher premiums due to hurricane and severe-weather risk. The estimates here are averages; your actual premium will depend on your home's value, age, coverage, and deductible. Always get quotes from insurance providers for a precise figure.</p>
+
+                    <h4>HOA Fees</h4>
+                    <p>Homeowners Association monthly fees for condos, townhomes, or planned communities. Covers common area maintenance, amenities, and sometimes includes services like trash, water, or exterior insurance.</p>
+
+                    <h4>PMI/Mortgage Insurance</h4>
+                    <p><strong>PMI (Private Mortgage Insurance):</strong> Required for conventional loans with less than 20% down. Typically 0.3-1.5% of loan amount annually. Can be removed once you reach 20% equity.</p>
+                    <p><strong>MIP (Mortgage Insurance Premium):</strong> Required for FHA loans regardless of down payment. Includes upfront (1.75% of loan) and annual (0.45-1.05%) premiums.</p>
+                    <p><strong>VA Funding Fee:</strong> One-time fee for VA loans (1.4-3.6% depending on down payment and service type). No monthly insurance.</p>
+                </div>
+
+                <div class="guide-item">
+                    <h3>Additional Considerations</h3>
+
+                    <h4>Closing Costs</h4>
+                    <p>This calculator estimates closing costs at 5% of the purchase price. Closing costs include:</p>
+                    <ul>
+                        <li>Loan origination fees</li>
+                        <li>Appraisal and inspection fees</li>
+                        <li>Title insurance and search</li>
+                        <li>Recording fees and transfer taxes</li>
+                        <li>Attorney fees (in some states)</li>
+                        <li>Prepaid property taxes and insurance</li>
+                    </ul>
+
+                    <h4>Emergency Fund</h4>
+                    <p>After buying a home, you should maintain 3-6 months of expenses in savings for unexpected repairs or job loss. Don't use all your cash for the down payment.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
